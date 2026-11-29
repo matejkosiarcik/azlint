@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.git
     name: editorconfig-checker
-    rev: 6785fd6de8855886e69e69a9a2a8e7c17eeb36ac
+    rev: 53c9fde7d4e8588b7b887e5be9537dc24a2151cb
     type: git
     params:
     sparse_paths:
