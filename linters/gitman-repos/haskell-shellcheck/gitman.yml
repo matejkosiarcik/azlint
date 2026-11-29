@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/koalaman/shellcheck.git
     name: shellcheck
-    rev: 284d1ccb6da236dd33974fc5b6182db76d191d80
+    rev: 6e9ef7cbad526adf6de45dbcf71190a537e15b67
     type: git
     params:
     sparse_paths:
