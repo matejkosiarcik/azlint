@@ -60,7 +60,7 @@ workflows:
 jobs:
   test:
     docker:
-      - image: node:26.13.1
+      - image: node:26.14.0
     steps:
       - checkout
       - run: |
