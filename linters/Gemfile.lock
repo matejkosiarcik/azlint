@@ -21,7 +21,7 @@ GEM
       tomlrb
     mixlib-shellout (3.4.10)
       chef-utils
-    psych (5.5.0)
+    psych (5.5.1)
       date
       stringio
     rexml (3.4.4)
@@ -35,7 +35,7 @@ PLATFORMS
 
 DEPENDENCIES
   mdl (~> 0.18, >= 0.18.1)
-  psych (~> 5.5)
+  psych (~> 5.5, >= 5.5.1)
 
 RUBY VERSION
   ruby 3.4.1p0
