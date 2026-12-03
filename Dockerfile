@@ -469,7 +469,7 @@ RUN sh './sanity-check.sh' && \
 
 ### Haskell - ShellCheck ###
 
-FROM koalaman/shellcheck:v0.11.0 AS linters__haskell__shellcheck__base
+FROM koalaman/shellcheck:v0.12.0 AS linters__haskell__shellcheck__base
 
 FROM --platform=${BUILDPLATFORM} helper__upx__final AS linters__haskell__shellcheck__upx
 COPY --from=linters__haskell__shellcheck__base /bin/shellcheck ./
