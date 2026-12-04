@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/Homebrew/install.git
     name: brew-installer
-    rev: fd85e9884c1263aa12486391775880304aedf65c
+    rev: 1ab2a262b99a9ad41ad610719358647902ede66a
     type: git
     params:
     sparse_paths:
