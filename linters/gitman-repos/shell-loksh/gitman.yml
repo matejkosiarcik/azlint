@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/dimkr/loksh.git
     name: loksh
-    rev: 1147bbb51c633186287414bb04048261e55fc95f
+    rev: 068b07c4867283d75bf709b9c44814192ada5274
     type: git
     params:
     sparse_paths:

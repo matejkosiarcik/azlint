@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/CircleCI-Public/circleci-cli.git
     name: circleci-cli
-    rev: b26722c92d384237bbfbbad140e3bf5b91642e71
+    rev: 996bccdc34bb67d38bcd715c60c1181a342554ca
     type: git
     params:
     sparse_paths:
