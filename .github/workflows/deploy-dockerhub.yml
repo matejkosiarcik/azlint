@@ -74,12 +74,16 @@ jobs:
 
       - name: Build and Publish
         id: build
-        uses: docker/build-push-action@v7.4.0
+        uses: docker/bake-action@v7.4.0
         with:
-          platforms: ${{ matrix.platform }}
-          cache-from: type=gha,scope=${{ steps.build-cache-key.outputs.key }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,scope={0},mode=max', steps.build-cache-key.outputs.key) || '' }}
-          outputs: type=image,name=${{ env.DOCKER_IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          source: .
+          targets: build
+          set: |
+            build.platform=${{ matrix.platform }}
+            build.tags=
+            build.cache-from=type=gha,scope=${{ steps.build-cache-key.outputs.key }}
+            ${{ github.ref == 'refs/heads/main' && format('build.cache-to=type=gha,scope={0},mode=max', steps.build-cache-key.outputs.key) || '' }}
+            build.output=type=image,name=${{ env.DOCKER_IMAGE }},push-by-digest=true,name-canonical=true,push=true
 
       - name: Export platform
         env:
@@ -90,10 +94,12 @@ jobs:
 
       - name: Export digest
         env:
-          DIGEST: ${{ steps.build.outputs.digest }}
+          BUILD_METADATA: ${{ steps.build.outputs.metadata }}
         run: |
+          set -euf
+          digest="$(printf '%s' "${BUILD_METADATA}" | jq -er '.build["containerimage.digest"] | select(test("^sha256:[0-9a-f]{64}$"))')"
           mkdir -p '/tmp/digests'
-          touch "/tmp/digests/${DIGEST#sha256:}"
+          touch "/tmp/digests/${digest#sha256:}"
 
       - name: Upload digest
         uses: actions/upload-artifact@v7.0.2

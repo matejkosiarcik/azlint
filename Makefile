@@ -4,8 +4,7 @@ MAKEFLAGS += --warn-undefined-variables
 SHELL := /bin/sh
 .SHELLFLAGS := -ec
 PROJECT_DIR := $(abspath $(dir $(MAKEFILE_LIST)))
-DOCKER_ARCHS := amd64 arm64/v8
-DOCKER_IMAGE := matejkosiarcik/azlint:dev
+DOCKER_ARCHS := amd64 arm64
 NPM_COMPONENTS := $(shell find '.' -type f -name 'package-lock.json' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64)
 PYTHON_COMPONENTS := $(shell find '.' -type f -name 'requirements.txt' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64)
 
@@ -20,7 +19,7 @@ PYTHON ?= $(shell command -v python3.14 2>/dev/null || command -v python3)
 
 .DEFAULT: all
 .PHONY: all
-all: clean bootstrap build test run-lint run-fmt docker-build docker-lint docker-fmt docker-build-multiarch docker-lint-multiarch
+all: clean bootstrap build test run-lint run-fmt docker-build docker-lint docker-fmt docker-build-multiplatform docker-lint-multiplatform
 	$(define_log_function); log INFO 'All development tasks completed successfully'
 	printf '\n'
 
@@ -156,19 +155,24 @@ run-fmt:
 .PHONY: docker-build
 docker-build:
 	$(define_log_function); log INFO 'Building docker image'
-	time docker build "$(PROJECT_DIR)" --tag "$(DOCKER_IMAGE)"
+	if [ "$$CI" = "1" ] || [ "$$GITHUB_ACTIONS" = "true" ] || [ "$$CIRCLECI" = "true" ]; then \
+		progress='plain'; \
+	else \
+		progress='tty'; \
+	fi; \
+	docker buildx bake build --progress="$$progress" --allow="fs.read=$${PWD}" --set="*.output=type=docker,rewrite-timestamp=true" --provenance="false" --pull
 	$(define_log_function); log INFO 'Docker image built successfully'
 	printf '\n'
 
-.PHONY: docker-build-multiarch
-docker-build-multiarch:
+.PHONY: docker-build-multiplatform
+docker-build-multiplatform:
 	$(define_log_function); \
-	printf '%s\n' $(DOCKER_ARCHS) | \
-		while read -r arch; do \
-			log INFO "Building docker image for \"linux/$${arch}\"" && \
-			time docker build "$(PROJECT_DIR)" --tag "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" --platform "linux/$${arch}" && \
-			log INFO 'Docker image for \"linux/$${arch}\" built successfully' && \
-		true; done
+	if [ "$$CI" = "1" ] || [ "$$GITHUB_ACTIONS" = "true" ] || [ "$$CIRCLECI" = "true" ]; then \
+		progress='plain'; \
+	else \
+		progress='tty'; \
+	fi; \
+	docker buildx bake build-multiplatform --progress="$$progress" --allow="fs.read=$${PWD}" --set="*.output=type=docker,rewrite-timestamp=true" --provenance="false" --pull
 	printf '\n'
 
 .PHONY: docker-lint
@@ -178,8 +182,8 @@ docker-lint:
 	$(define_log_function); log INFO 'Command "azlint lint" in docker finished successfully'
 	printf '\n'
 
-.PHONY: docker-lint-multiarch
-docker-lint-multiarch:
+.PHONY: docker-lint-multiplatform
+docker-lint-multiplatform:
 	$(define_log_function); \
 	printf '%s\n' $(DOCKER_ARCHS) | \
 		while read -r arch; do \
@@ -194,6 +198,17 @@ docker-fmt:
 	$(define_log_function); log INFO 'Running "azlint fmt" in docker'
 	time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" "$(DOCKER_IMAGE)" fmt
 	$(define_log_function); log INFO 'Command "azlint fmt" in docker finished successfully'
+	printf '\n'
+
+.PHONY: docker-fmt-multiplatform
+docker-fmt-multiplatform:
+	$(define_log_function); \
+	printf '%s\n' $(DOCKER_ARCHS) | \
+		while read -r arch; do \
+			log INFO "Running \"azlint fmt\" in docker on \"linux/$${arch}\"" && \
+			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" fmt \
+			log INFO 'Command \"azlint fmt\" in docker on \"linux/$${arch}\" finished successfully' && \
+		true; done
 	printf '\n'
 
 .PHONY: clean

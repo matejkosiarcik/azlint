@@ -218,7 +218,7 @@ jobs:
           docker_layer_caching: true
       - run:
           name: Docker build
-          command: docker build '.' --tag matejkosiarcik/azlint:dev --progress plain
+          command: docker buildx bake build --load --progress plain
       - azlint-lint:
           command-base: docker run --rm --volume "${PWD}:/project:ro" matejkosiarcik/azlint:dev
       - azlint-fmt:
