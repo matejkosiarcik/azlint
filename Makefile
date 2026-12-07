@@ -182,8 +182,8 @@ docker-lint:
 	$(define_log_function); log INFO 'Command "azlint lint" in docker finished successfully'
 	printf '\n'
 
-.PHONY: docker-lint-multiarch
-docker-lint-multiarch:
+.PHONY: docker-lint-multiplatform
+docker-lint-multiplatform:
 	$(define_log_function); \
 	printf '%s\n' $(DOCKER_ARCHS) | \
 		while read -r arch; do \
@@ -198,6 +198,17 @@ docker-fmt:
 	$(define_log_function); log INFO 'Running "azlint fmt" in docker'
 	time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" "$(DOCKER_IMAGE)" fmt
 	$(define_log_function); log INFO 'Command "azlint fmt" in docker finished successfully'
+	printf '\n'
+
+.PHONY: docker-fmt-multiplatform
+docker-fmt-multiplatform:
+	$(define_log_function); \
+	printf '%s\n' $(DOCKER_ARCHS) | \
+		while read -r arch; do \
+			log INFO "Running \"azlint fmt\" in docker on \"linux/$${arch}\"" && \
+			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" fmt \
+			log INFO 'Command \"azlint fmt\" in docker on \"linux/$${arch}\" finished successfully' && \
+		true; done
 	printf '\n'
 
 .PHONY: clean
