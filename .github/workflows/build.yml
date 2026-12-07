@@ -64,14 +64,15 @@ jobs:
           printf 'key=%s\n' "${key}" >>"${GITHUB_OUTPUT}"
 
       - name: Build
-        uses: docker/build-push-action@v7.4.0
+        uses: docker/bake-action@v7.4.0
         with:
-          cache-from: type=gha,scope=${{ steps.build-cache-key.outputs.key }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,scope={0},mode=max', steps.build-cache-key.outputs.key) || '' }}
+          source: .
+          targets: build
           load: true
-          platforms: "${{ matrix.platform }}"
-          push: false
-          tags: "${{ env.DOCKER_IMAGE }}:dev"
+          set: |
+            build.platform=${{ matrix.platform }}
+            build.cache-from=type=gha,scope=${{ steps.build-cache-key.outputs.key }}
+            ${{ github.ref == 'refs/heads/main' && format('build.cache-to=type=gha,scope={0},mode=max', steps.build-cache-key.outputs.key) || '' }}
 
       - name: AZLint lint
         if: ${{ matrix.platform == 'linux/amd64' }}
