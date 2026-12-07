@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/mvdan/sh.git
     name: shfmt
-    rev: c247de9c2d8388965bb9d7a8e60542d46d67fb1e
+    rev: f3f3f47cb968304047e9804b2a111fcc74cc5acd
     type: git
     params:
     sparse_paths:
