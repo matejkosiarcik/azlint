@@ -37,8 +37,12 @@ insert_final_newline = false
 indent_style = tab
 
 # Golang files must be indented using tabs
-[*.go]
+[{*.go,go.{mod,sum}}]
 indent_style = tab
+
+# Go checksum files may be empty
+[go.sum]
+insert_final_newline = unset
 
 # Trailing whitespace is generally permitted in markdown
 # But it is stupid, so left out
@@ -58,7 +62,7 @@ indent_size = unset
 
 ### Documentation, Configuration, Markup # ###
 
-[*.{css,drawio,htm,html,j2,jinja,jinja2,json,json5,less,liquid,sass,scss,sdef,svg,toml,xhtml,xlf,xml,yaml,yml}]
+[*.{css,drawio,htm,html,j2,jinja,jinja2,json,json5,less,liquid,sass,scss,sdef,svg,toml,vue,xhtml,xlf,xml,yaml,yml}]
 indent_size = 2
 
 # RC files

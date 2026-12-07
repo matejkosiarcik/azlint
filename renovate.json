@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "dependencyDashboard": false,
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "group:allDigest"
   ],
   "lockFileMaintenance": {
     "automerge": true,
@@ -40,16 +41,12 @@
   ],
   "packageRules": [
     {
-      "description": "Keep mutable upstream image tags reproducible while Renovate tracks new manifests",
+      "description": "Keep Dockerfile image tags reproducible while Renovate tracks new manifests",
       "matchDatasources": [
         "docker"
       ],
       "matchManagers": [
         "dockerfile"
-      ],
-      "matchPackageNames": [
-        "gcr.io/distroless/**",
-        "linuxserver/tvheadend"
       ],
       "pinDigests": true
     },
