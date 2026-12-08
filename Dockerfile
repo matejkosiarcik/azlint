@@ -628,7 +628,7 @@ RUN sh './sanity-check.sh'
 
 ### PHP - Composer ###
 
-FROM composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS linters__php__composer__bin__base
+FROM composer:2.11.3@sha256:0d5c7e7dc824be1e413e2fd694dd2abd5ceaab9be954c1abbaed8eb3c3c0c3ae AS linters__php__composer__bin__base
 
 FROM --platform=${BUILDPLATFORM} debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS linters__php__composer__bin__optimize
 WORKDIR /app
