@@ -485,7 +485,7 @@ RUN sh './sanity-check.sh'
 
 ### Haskell - Hadolint ###
 
-FROM hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d AS linters__haskell__hadolint__base
+FROM hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d AS linters__haskell__hadolint__base
 
 FROM --platform=${BUILDPLATFORM} helper__upx__final AS linters__haskell__hadolint__upx
 COPY --from=linters__haskell__hadolint__base /bin/hadolint ./
