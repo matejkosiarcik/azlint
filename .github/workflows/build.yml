@@ -64,7 +64,7 @@ jobs:
           printf 'key=%s\n' "${key}" >>"${GITHUB_OUTPUT}"
 
       - name: Build
-        uses: docker/bake-action@v7.4.0
+        uses: docker/bake-action@v7.5.0
         with:
           source: .
           targets: build
