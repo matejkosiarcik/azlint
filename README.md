@@ -219,9 +219,6 @@ If the Git base or comparison cannot be determined, then AZLint falls back to li
 
 ## Included linters
 
-<!-- TODO: Remove this override -->
-<!-- markdown-link-check-disable -->
-
 ### All files
 
 | tool                        | links                                                                                                                      | disable                         | files | `fmt` support |
@@ -344,9 +341,6 @@ The following shells are checked in custom dry runner:
 | mypy        | [GitHub](https://github.com/python/mypy) <br> [docs](https://www.mypy-lang.org) <br> [pypi](https://pypi.org/project/mypy)                            | `VALIDATE_MYPY`        | `*.py` | ❌            |
 
 _Autopep8*_ - Formatting conflicts with black, so it is turned off.
-
-<!-- TODO: Remove this override -->
-<!-- markdown-link-check-enable -->
 
 ## Development
 
