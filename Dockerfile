@@ -507,7 +507,7 @@ COPY --from=linters__haskell__shellcheck__final /app/bin/shellcheck ./
 ### NodeJS/NPM - All ###
 
 # TODO: Installing most NodeJS dependencies could run with "--platform=${BUILDPLATFORM}", but JSCPD currently fails
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS linters__nodejs__base
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS linters__nodejs__base
 WORKDIR /app
 COPY linters/package.json linters/package-lock.json ./
 COPY linters/npm-patches/ ./npm-patches/
@@ -519,7 +519,7 @@ COPY utils/optimize/optimize-nodejs.sh /optimizations/
 COPY --from=linters__nodejs__base /app/node_modules ./node_modules
 RUN sh '/optimizations/optimize-nodejs.sh'
 
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS linters__nodejs__final
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS linters__nodejs__final
 WORKDIR /app
 COPY utils/sanity-check/nodejs.sh ./sanity-check.sh
 COPY --from=linters__nodejs__optimize /app/node_modules ./node_modules
@@ -798,7 +798,7 @@ RUN touch '/.dockerenv' && \
 
 ### CLI ###
 
-FROM --platform=${BUILDPLATFORM} node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS cli__base
+FROM --platform=${BUILDPLATFORM} node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS cli__base
 WORKDIR /app/cli
 COPY cli/package.json cli/package-lock.json ./
 RUN NODE_OPTIONS=--dns-result-order=ipv4first npm ci --no-audit --no-fund --no-progress --no-save --loglevel=error && \
