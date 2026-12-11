@@ -33,7 +33,7 @@ RUN apt-get update -qq && \
 COPY utils/validate-executable.sh ./
 
 # Golang builder #
-FROM --platform=${BUILDPLATFORM} golang:1.27.5-trixie@sha256:523e75d7317f946a01ec5c2be132f9b54a7440a23c82cc1c05410652921e8001 AS go_builder__base
+FROM --platform=${BUILDPLATFORM} golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS go_builder__base
 RUN apt-get update -qq && \
     DEBIAN_FRONTEND=noninteractive DEBCONF_TERSE=yes DEBCONF_NOWARNINGS=yes apt-get install -qq --yes --no-install-recommends --no-install-suggests \
         moreutils >'/dev/null' && \
@@ -628,7 +628,7 @@ RUN sh './sanity-check.sh'
 
 ### PHP - Composer ###
 
-FROM composer:2.11.3@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 AS linters__php__composer__bin__base
+FROM composer:2.11.3@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f AS linters__php__composer__bin__base
 
 FROM --platform=${BUILDPLATFORM} debian:13.8-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS linters__php__composer__bin__optimize
 WORKDIR /app
