@@ -366,11 +366,14 @@ To run project locally:
 npm --prefix cli run azlint:fmt && npm --prefix cli run azlint:lint
 ```
 
-To build and run project in Docker:
+To build the Docker image, use Docker Bake so the shared build tools in
+`docker/build-tools/` are available as build contexts:
 
 ```sh
-make build run
+make docker-build
 ```
+
+Use `make docker-build-multiplatform` to build the amd64 and arm64 images.
 
 ## License
 
