@@ -19,9 +19,9 @@ datafiles==2.6.1 \
     --hash=sha256:7d47af90b940a2ceda8d8458a61bea96d6883082e18babe3f1b329edb5e327bc \
     --hash=sha256:d4fac9e6a5ded01dceb720c8499e2352d9a2f3b5c58e5dde7aa8b46c8cb54fbc
     # via gitman
-gitman==3.9.1 \
-    --hash=sha256:26ccec23f74cb0a4668c87a6cb869f549bb80d9a646460a89706ed36f7232555 \
-    --hash=sha256:729ded015348d24884be2a3f018c8308687360fa572e5893923d129faefea17d
+gitman==3.9.2 \
+    --hash=sha256:4b39a2e4cf28fdf2012a6746e4d7001ddea97f46c4d6b6c013118f6289d50428 \
+    --hash=sha256:9e759e93ee2248eee73750460e9bb935c6e9e95fc07baf7c355c6ea95d6d71df
     # via -r requirements.in
 json5==0.17.3 \
     --hash=sha256:2c8b22a893c35cd6a3c5ccbf1dd1c7d02c25dc1b5897fea658f9bf08c2e05f9a \
