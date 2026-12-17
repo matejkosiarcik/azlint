@@ -12,5 +12,5 @@ pylint==4.2.0
 bashate==2.1.1
 checkov==3.4.15
 proselint==0.16.0
-sqlfluff==4.6.0
+sqlfluff==4.6.1
 yamllint==1.38.0
