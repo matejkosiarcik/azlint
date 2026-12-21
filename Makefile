@@ -4,9 +4,11 @@ MAKEFLAGS += --warn-undefined-variables
 SHELL := /bin/sh
 .SHELLFLAGS := -ec
 PROJECT_DIR := $(abspath $(dir $(MAKEFILE_LIST)))
+DOCKER_IMAGE := matejkosiarcik/azlint:dev
 DOCKER_ARCHS := amd64 arm64
-NPM_COMPONENTS := $(shell find '.' -type f -name 'package-lock.json' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64)
-PYTHON_COMPONENTS := $(shell find '.' -type f -name 'requirements.txt' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64)
+cached = $(eval $(1) := $(2))$(value $(1))
+NPM_COMPONENTS = $(call cached,NPM_COMPONENTS,$(shell find '.' -type f -name 'package-lock.json' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64 | tr -d '\n'))
+PYTHON_COMPONENTS = $(call cached,PYTHON_COMPONENTS,$(shell find '.' -type f -name 'requirements.txt' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64 | tr -d '\n'))
 
 # Define portable datetime format
 define_log_function := log_timestamp() { date_supports_milliseconds="$$(date '+%3N')"; case "$${date_supports_milliseconds}" in [0-9][0-9][0-9]) milliseconds_format='%3N' ;; *) milliseconds_format='000' ;; esac; date "+%Y-%m-%dT%H:%M:%S.$${milliseconds_format}Z"; }; log() { log_level="$$1"; shift; log_timestamp="$$(log_timestamp)"; printf '%s\n' "$${*}" | while IFS= read -r log_message || [ -n "$${log_message}" ]; do printf '%s [%s]: %s\n' "$${log_timestamp}" "$$log_level" "$${log_message}"; done >&2; }
@@ -37,12 +39,12 @@ bootstrap:
 	mkdir -p './linters/bin'
 
 	# NOTE: Shouldn't run in parallel, because it can collide when creating the same temporary cache directory
-	printf '%s' "$(NPM_COMPONENTS)" | tr -d ' ' | base64 -d | while IFS= read -r component; do \
+	printf '%s' "$(NPM_COMPONENTS)" | base64 -d | while IFS= read -r component; do \
 		npm ci --prefix "$(PROJECT_DIR)/$${component}" --no-audit --no-fund --no-progress --no-save --loglevel=error <'/dev/null' && \
 	true; done
 
 	# Python dependencies
-	printf '%s' "$(PYTHON_COMPONENTS)" | tr -d ' ' | base64 -d | while IFS= read -r component; do \
+	printf '%s' "$(PYTHON_COMPONENTS)" | base64 -d | while IFS= read -r component; do \
 		cd "$(PROJECT_DIR)/$${component}" && \
 		rm -rf './venv' && \
 		$(PYTHON) -m venv './venv' && \
@@ -188,8 +190,8 @@ docker-lint-multiplatform:
 	printf '%s\n' $(DOCKER_ARCHS) | \
 		while read -r arch; do \
 			log INFO "Running \"azlint lint\" in docker on \"linux/$${arch}\"" && \
-			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:ro" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" lint \
-			log INFO 'Command \"azlint lint\" in docker on \"linux/$${arch}\" finished successfully' && \
+			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:ro" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" lint || exit $$?; \
+			log INFO "Command \"azlint lint\" in docker on \"linux/$${arch}\" finished successfully" && \
 		true; done
 	printf '\n'
 
@@ -206,8 +208,8 @@ docker-fmt-multiplatform:
 	printf '%s\n' $(DOCKER_ARCHS) | \
 		while read -r arch; do \
 			log INFO "Running \"azlint fmt\" in docker on \"linux/$${arch}\"" && \
-			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" fmt \
-			log INFO 'Command \"azlint fmt\" in docker on \"linux/$${arch}\" finished successfully' && \
+			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" fmt || exit $$?; \
+			log INFO "Command \"azlint fmt\" in docker on \"linux/$${arch}\" finished successfully" && \
 		true; done
 	printf '\n'
 
