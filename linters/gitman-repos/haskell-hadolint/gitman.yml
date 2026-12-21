@@ -16,7 +16,7 @@ sources:
 sources_locked:
   - repo: https://github.com/hadolint/hadolint.git
     name: hadolint
-    rev: 3bcd182c6a662f76c0e15617bdca613b3f1b1bed
+    rev: 1e102c0188d9fd76cb9f9ab34273a7d2ed7b3c44
     type: git
     params:
     sparse_paths:
