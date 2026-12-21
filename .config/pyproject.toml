@@ -22,3 +22,6 @@ disable = [
   "unused-wildcard-import",
   "wildcard-import",
 ]
+
+[tool.pylint.design]
+max-branches = 20
