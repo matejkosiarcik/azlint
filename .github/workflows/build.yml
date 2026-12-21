@@ -76,13 +76,27 @@ jobs:
 
       - name: AZLint lint
         if: ${{ matrix.platform == 'linux/amd64' }}
-        run: |
-          docker run --interactive --rm \
-            --volume "${PWD}:/project:ro" \
-            --platform "${{ matrix.platform }}" \
-            --user "$(id -u):$(id -g)" \
-            --env HOME=/tmp/home \
-            matejkosiarcik/azlint:dev lint
+        uses: Wandalen/wretry.action@v3.8.0
+        with:
+          command: |
+            set -euf
+            if timeout 10m sh -c '
+              set -euf
+              docker run --interactive --rm \
+                --volume "${PWD}:/project:ro" \
+                --platform "${{ matrix.platform }}" \
+                --user "$(id -u):$(id -g)" \
+                --env HOME=/tmp/home \
+                matejkosiarcik/azlint:dev lint
+            '; then
+              true
+            else
+              timeout_status="${?}"
+              printf 'AZLint lint failed with exit status %s\n' "${timeout_status}" >&2
+              exit "${timeout_status}"
+            fi
+          attempt_limit: 10
+          attempt_delay: 10000
 
       - name: Check git status - before formatting
         if: ${{ matrix.platform == 'linux/amd64' }}
