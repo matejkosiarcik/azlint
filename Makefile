@@ -4,6 +4,7 @@ MAKEFLAGS += --warn-undefined-variables
 SHELL := /bin/sh
 .SHELLFLAGS := -ec
 PROJECT_DIR := $(abspath $(dir $(MAKEFILE_LIST)))
+DOCKER_IMAGE := matejkosiarcik/azlint:dev
 DOCKER_ARCHS := amd64 arm64
 cached = $(eval $(1) := $(2))$(value $(1))
 NPM_COMPONENTS = $(call cached,NPM_COMPONENTS,$(shell find '.' -type f -name 'package-lock.json' -not \( -path '*/bundle/*' -or -path '*/cargo/*' -or -path '*/gitman-repos/*' -or -path '*/go/*' -or -path '*/node_modules/*' -or -path '*/python-vendor/*' -or -path '*/target/*' -or -path '*/vendor/*' -or -path '*/venv/*' \) -exec dirname {} \; | LC_ALL=C sort -u | base64 | tr -d '\n'))
@@ -189,8 +190,8 @@ docker-lint-multiplatform:
 	printf '%s\n' $(DOCKER_ARCHS) | \
 		while read -r arch; do \
 			log INFO "Running \"azlint lint\" in docker on \"linux/$${arch}\"" && \
-			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:ro" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" lint \
-			log INFO 'Command \"azlint lint\" in docker on \"linux/$${arch}\" finished successfully' && \
+			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:ro" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" lint || exit $$?; \
+			log INFO "Command \"azlint lint\" in docker on \"linux/$${arch}\" finished successfully" && \
 		true; done
 	printf '\n'
 
@@ -207,8 +208,8 @@ docker-fmt-multiplatform:
 	printf '%s\n' $(DOCKER_ARCHS) | \
 		while read -r arch; do \
 			log INFO "Running \"azlint fmt\" in docker on \"linux/$${arch}\"" && \
-			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" fmt \
-			log INFO 'Command \"azlint fmt\" in docker on \"linux/$${arch}\" finished successfully' && \
+			time docker run --interactive --tty --rm --tmpfs '/tmp:rw,exec,nodev,noatime,nodiratime,uid=1000,gid=1000' --volume "$(PROJECT_DIR):/project:rw" --platform "linux/$${arch}" "$(DOCKER_IMAGE)-$$(printf '%s' "$${arch}" | tr '/' '-')" fmt || exit $$?; \
+			log INFO "Command \"azlint fmt\" in docker on \"linux/$${arch}\" finished successfully" && \
 		true; done
 	printf '\n'
 
