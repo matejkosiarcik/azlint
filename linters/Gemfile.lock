@@ -24,7 +24,7 @@ GEM
     psych (5.5.5)
       date
       stringio
-    rexml (3.5.0)
+    rexml (3.5.1)
     stringio (3.2.3)
     tomlrb (3.0.0)
     uri (1.1.4)
