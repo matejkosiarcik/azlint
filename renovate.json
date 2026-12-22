@@ -68,7 +68,7 @@
         "docker-images/libretranslate/app/requirements.txt"
       ],
       "constraints": {
-        "python": "==3.14.*"
+        "python": "=3.15.3"
       },
       "additionalBranchPrefix": "{{#if (equals updateType 'lockFileMaintenance')}}libretranslate-{{/if}}{{{packageFileDir}}}-"
     },
