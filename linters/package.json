@@ -17,7 +17,7 @@
     "markdownlint-cli": "^0.50.1",
     "package-json-validator-cli": "^0.2.0",
     "prettier": "^3.10.3",
-    "secretlint": "^14.1.0",
+    "secretlint": "^15.0.0",
     "sql-lint": "^1.0.2",
     "svglint": "^4.2.1",
     "textlint": "^16.1.4",
