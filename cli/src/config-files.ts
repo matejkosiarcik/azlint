@@ -74,7 +74,7 @@ export const configFiles = {
     // - tox.ini with "[pylint."
 
     // https://github.com/secretlint/secretlint#configuration
-    secretlint: '.secretlintrc.{js,json,yml}',
+    secretlint: '.secretlintrc.{json,js,cjs,ts,yaml,yml}',
 
     // https://github.com/birjj/svglint#config
     svglint: '.svglintrc.js',
