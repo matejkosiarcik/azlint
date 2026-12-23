@@ -64,15 +64,19 @@ jobs:
           printf 'key=%s\n' "${key}" >>"${GITHUB_OUTPUT}"
 
       - name: Build
-        uses: docker/bake-action@v7.5.0
+        uses: Wandalen/wretry.action@v3.8.0
         with:
-          source: .
-          targets: build
-          load: true
-          set: |
-            build.platform=${{ matrix.platform }}
-            build.cache-from=type=gha,scope=${{ steps.build-cache-key.outputs.key }}
-            ${{ github.ref == 'refs/heads/main' && format('build.cache-to=type=gha,scope={0},mode=max', steps.build-cache-key.outputs.key) || '' }}
+          action: docker/bake-action@v7.5.0
+          attempt_limit: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login == 'renovate[bot]' && 3 || 1 }}
+          attempt_delay: 2500
+          with: |
+            source: .
+            targets: build
+            load: true
+            set: |
+              build.platform=${{ matrix.platform }}
+              build.cache-from=type=gha,scope=${{ steps.build-cache-key.outputs.key }}
+              ${{ github.ref == 'refs/heads/main' && format('build.cache-to=type=gha,scope={0},mode=max', steps.build-cache-key.outputs.key) || '' }}
 
       - name: AZLint lint
         if: ${{ matrix.platform == 'linux/amd64' }}
