@@ -317,7 +317,7 @@ ENV PATH="/app/python-vendor/bin:${PATH}" \
 COPY linters/Cargo.toml ./
 RUN tomlq -r '."dev-dependencies" | to_entries | map("\(.key) \(.value)")[]' './Cargo.toml' >'./cargo-dependencies.txt'
 
-FROM --platform=${BUILDPLATFORM} rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS linters__rust__all__build
+FROM --platform=${BUILDPLATFORM} rust:1.101.0-slim-trixie@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97 AS linters__rust__all__build
 WORKDIR /app
 RUN apt-get update -qq && \
     DEBIAN_FRONTEND=noninteractive DEBCONF_TERSE=yes DEBCONF_NOWARNINGS=yes apt-get install -qq --yes --no-install-recommends --no-install-suggests \
@@ -485,7 +485,7 @@ RUN sh './sanity-check.sh'
 
 ### Haskell - Hadolint ###
 
-FROM hadolint/hadolint:v2.18.0@sha256:e4093683fae651e75680fc691340cc9c1b800f207c9f7a87e60d25658bd8ae57 AS linters__haskell__hadolint__base
+FROM hadolint/hadolint:v2.20.0@sha256:7e7f666cce0dbb21a0e4b0fea3de46ad2bb721202c45ec6653412292fce94d42 AS linters__haskell__hadolint__base
 
 FROM --platform=${BUILDPLATFORM} helper__upx__final AS linters__haskell__hadolint__upx
 COPY --from=linters__haskell__hadolint__base /bin/hadolint ./
