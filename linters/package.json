@@ -20,7 +20,7 @@
     "secretlint": "^15.5.0",
     "sql-lint": "^1.0.2",
     "svglint": "^4.2.1",
-    "textlint": "^16.2.4",
+    "textlint": "^16.2.6",
     "textlint-rule-no-todo": "^2.0.1"
   },
   "scripts": {
